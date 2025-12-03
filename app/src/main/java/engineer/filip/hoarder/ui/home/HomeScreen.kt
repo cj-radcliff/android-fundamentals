@@ -1,5 +1,8 @@
 package engineer.filip.hoarder.ui.home
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,10 +20,13 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -33,11 +39,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -154,6 +164,7 @@ fun HomeContent(
                 BookmarkItems(
                     modifier = Modifier.padding(innerPadding),
                     bookmarks = state.bookmarks,
+                    newlyAddedBookmarkId = state.newlyAddedBookmarkId,
                     onAction = onAction
                 )
             }
@@ -165,6 +176,7 @@ fun HomeContent(
 fun BookmarkItems(
     modifier: Modifier,
     bookmarks: List<Bookmark>,
+    newlyAddedBookmarkId: String?,
     onAction: (HomeAction) -> Unit
 ) {
     LazyColumn(
@@ -175,6 +187,7 @@ fun BookmarkItems(
         items(items = bookmarks) {
             BookmarkItem(
                 bookmark = it,
+                isNewlyAdded = it.id == newlyAddedBookmarkId,
                 onClick = { onAction(HomeAction.BookmarkClick(it.id)) },
                 onDeleteClick = { onAction(HomeAction.DeleteBookmarkClick(it.id)) }
             )
@@ -188,14 +201,43 @@ fun BookmarkItems(
 @Composable
 fun BookmarkItem(
     bookmark: Bookmark,
+    isNewlyAdded: Boolean,
     onClick: () -> Unit,
     onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val scale = remember { Animatable(1f) }
+    LaunchedEffect(isNewlyAdded) {
+        if (isNewlyAdded) {
+            repeat(2) {
+                scale.animateTo(1.05f, animationSpec = tween(500))
+                scale.animateTo(1f, animationSpec = tween(500))
+            }
+        }
+    }
+    val rainbowBrush = Brush.sweepGradient(
+        listOf(
+            Color.Red,
+            Color.Green,
+            Color.Blue,
+            Color.Yellow,
+            Color.Magenta,
+            Color.Cyan,
+            Color.Red
+        )
+    )
     // TODO Exercise 8: Add .border(2.dp, Color.Blue) to Card modifier
     Card(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                scaleX = scale.value
+                scaleY = scale.value
+            },
+        border = BorderStroke(4.dp, rainbowBrush),
+        shape = MaterialShapes.sunny,
+        elevation = CardDefaults.elevatedCardElevation()
     ) {
         Row(
             modifier = Modifier
@@ -273,6 +315,7 @@ private fun BookmarkItemPreview() {
             url = "https://kotlinlang.org",
             notes = "Great documentation"
         ),
+        isNewlyAdded = true,
         onClick = {},
         onDeleteClick = {}
     )

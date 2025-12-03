@@ -64,6 +64,7 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.androidx.compose.runtime)
+    implementation(libs.androidx.ui.graphics)
     kapt(libs.hilt.compiler)
 
     testImplementation(libs.junit)

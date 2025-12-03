@@ -76,7 +76,7 @@ class HomeViewModel @Inject constructor(
     // TODO Exercise 13: Implement observeSearch()
 
     fun onAction(action: HomeAction) {
-        when (action) {
+            when (action) {
             is HomeAction.LoadBookmarks -> loadBookmarks()
             is HomeAction.AddBookmark -> addBookmark(action.bookmark)
             is HomeAction.DeleteBookmark -> deleteBookmark(action.bookmarkId)
@@ -123,7 +123,9 @@ class HomeViewModel @Inject constructor(
     private fun addBookmark(bookmark: Bookmark) {
         viewModelScope.launch(Dispatchers.IO) {
             val count = uiState.value.bookmarks.size
-            repository.addBookmark(bookmark.copy(title = bookmark.title + " $count"))
+            val newBookmark = bookmark.copy(title = bookmark.title + " $count")
+            repository.addBookmark(newBookmark)
+            _uiState.update { it.copy(newlyAddedBookmarkId = newBookmark.id) }
             loadBookmarks()
         }
     }
